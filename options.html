@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Nine Dots 설정</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div id="accent-bar" class="accent-bar"></div>
+
+  <main class="wrap">
+    <h1 class="title">이 프로필의 프로젝트</h1>
+    <p class="sub">툴바 아이콘을 눌렀을 때 보일 메뉴를 고릅니다. 이름과 색은 여기서 바로 고칠 수 있습니다.</p>
+
+    <div id="list" class="list"></div>
+
+    <button id="add-project" class="add-project" type="button">＋ 프로젝트 추가</button>
+
+    <p class="status-line"><span id="status" class="status" role="status" aria-live="polite"></span></p>
+
+    <p class="note">이 설정은 지금 이 크롬 프로필에만 적용됩니다.
+      메뉴 항목(사이트)은 툴바 팝업의 <b>연필 버튼</b>에서 추가·수정·정렬합니다.</p>
+
+    <!-- ---------- 데이터 관리 ---------- -->
+    <section class="panel">
+      <h2 class="panel-title">데이터</h2>
+      <p class="note dim">메뉴 데이터는 이 프로필의 <code>chrome.storage.local</code> 에 저장됩니다.
+        다른 프로필로 옮기려면 내보낸 파일을 그쪽에서 불러오세요.</p>
+
+      <div class="actions">
+        <button id="export" class="ghost" type="button">내보내기 (.json)</button>
+        <button id="import" class="ghost" type="button">불러오기</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+        <button id="reset" class="ghost danger" type="button">config.js 기본값으로 되돌리기</button>
+      </div>
+      <p id="reset-warn" class="warn" hidden>
+        지금 프로필의 메뉴 편집 내용이 전부 사라지고 <code>config.js</code> 의 내용으로 덮어써집니다. 메모는 그대로 남습니다.
+      </p>
+    </section>
+  </main>
+
+  <!-- 로드 순서: config.js(씨앗) → store.js(저장소) → options.js -->
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

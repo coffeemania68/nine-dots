@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Nine Dots — 프로젝트 런처",
+  "version": "1.2.0",
+  "description": "크롬 프로필마다 다른 프로젝트 메뉴를 격자로 띄우는 런처. 팝업에서 직접 사이트를 추가·수정하고 끌어 옮길 수 있습니다.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "action": {
+    "default_title": "Nine Dots 런처",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

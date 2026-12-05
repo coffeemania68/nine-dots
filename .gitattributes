@@ -1,0 +1,4 @@
+# 지금 파일들이 전부 LF 입니다. 윈도우 기본값(autocrlf)이 체크아웃 때
+# CRLF 로 바꿔 놓으면 나중에 "전 파일이 수정됨" 처럼 보이므로 LF 로 못박습니다.
+* text=auto eol=lf
+*.png binary

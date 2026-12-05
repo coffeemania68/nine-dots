@@ -1,0 +1,14 @@
+# 크롬 확장 폴더에는 빌드 산출물이 없습니다.
+# 여기 적는 건 실수로 딸려 들어오기 쉬운 것들뿐입니다.
+
+# OS / 편집기
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# 임시 · 실험
+node_modules/
+*.log
+*.tmp

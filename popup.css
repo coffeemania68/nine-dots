@@ -1,0 +1,813 @@
+/* ============================================================
+   Nine Dots 팝업 스타일
+   - 폭 360px / 최대 높이 600px
+   - accent 색은 --accent 변수로 popup.js 가 주입합니다.
+   - 장식은 넣지 않습니다. 하루에 수십 번 여는 도구라 일관성이 우선.
+   ============================================================ */
+
+:root {
+  --accent: #7C6BF0;            /* 기본값. 실제 값은 JS 가 덮어씁니다 */
+  --bg: #15171C;                /* 살짝 푸른 기가 도는 짙은 회색 (순수 검정 아님) */
+  --surface: #1C1F26;
+  --surface-hi: #232733;
+  --line: #2A2F3A;
+  --text: #E7E9EF;
+  --muted: #888FA1;
+  --radius: 10px;
+  --font: system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 360px;
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 상단 accent 띠 — accent 색을 쓰는 몇 안 되는 곳 */
+.accent-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 3px;
+  background: var(--accent);
+}
+
+.screen { padding: 0 14px 14px; }
+
+/* ---------- 헤더 ---------- */
+.head {
+  position: sticky;
+  top: 3px;                     /* accent 띠 아래에 붙어 있게 */
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 10px;
+  background: var(--bg);
+}
+
+.head-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+
+.head-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.icon-btn:hover { background: var(--surface-hi); color: var(--text); }
+.icon-btn:focus-visible { outline: none; border-color: var(--accent); color: var(--text); }
+.icon-btn.is-danger:hover { background: #3A1F22; color: #F0908F; }
+
+/* display 를 지정한 요소는 UA 의 [hidden] 규칙(display:none)을 이겨버립니다.
+   hidden 속성으로 여닫는 버튼·토스트는 아래처럼 명시해 줘야 실제로 사라집니다. */
+.icon-btn[hidden] { display: none; }
+
+/* 헤더 아이콘 위에 얹히는 개수 배지 (메모 수) */
+.icon-btn { position: relative; }
+
+.badge {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #0F1115;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 검색 ---------- */
+.search-wrap { padding-bottom: 10px; }
+
+.search {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12.5px;
+  transition: border-color 120ms ease;
+}
+
+.search::placeholder { color: var(--muted); }
+.search:focus { outline: none; border-color: var(--accent); }
+
+/* ---------- 그룹 ---------- */
+.group + .group { margin-top: 14px; }
+
+/* 그룹 제목: 아이콘보다 눈에 띄면 안 되므로 작고 자간 넓게, 조용히 */
+.group-title {
+  margin: 0 0 6px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+/* ---------- 타일 ---------- */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 74px;
+  padding: 10px 4px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 11.5px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+/* hover 는 accent 의 아주 옅은 투명도로만 채웁니다 */
+.tile:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* 키보드 포커스 링은 반드시 눈에 보이게 */
+.tile:focus-visible,
+.tile.is-focused {
+  outline: none;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* 이모지마다 자연 높이가 달라 타일 높이가 들쭉날쭉해지는 것을 막습니다 */
+.tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.tile-label {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 숫자키 순번 (1~9) — 조용하게 */
+.tile-num {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+/* url 이 "TODO" 인 항목 */
+.tile.is-todo { color: var(--muted); }
+.tile.is-todo .tile-icon { opacity: 0.4; }
+.tile.is-todo:hover { background: var(--surface); }
+
+/* ---------- 공용 도구 구획 ---------- */
+.shared {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- 빈 상태 / 결과 없음 ---------- */
+.empty {
+  margin: 10px 2px;
+  padding: 14px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- 프로젝트 선택 화면 ---------- */
+
+/* 저장된 프로젝트를 못 찾았을 때만 뜨는 알림 (노란색 계열) */
+.lost-banner {
+  margin: 14px 0 0;
+  padding: 9px 11px;
+  border: 1px solid #6B551E;
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: #2A2413;
+  color: #F0CE72;
+  font-size: 12px;
+}
+
+.picker-title {
+  margin: 14px 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.picker-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.picker-note {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.picker-edit {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+
+.picker-edit:hover {
+  border-color: var(--accent);
+  background: var(--surface-hi);
+  color: var(--text);
+}
+
+.picker-edit:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.picker-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.picker-card:hover { background: var(--surface-hi); }
+
+.picker-card:focus-visible {
+  outline: none;
+  border-color: var(--card-accent, var(--accent));
+  background: var(--surface-hi);
+}
+
+.picker-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--card-accent, var(--accent));
+  flex: 0 0 auto;
+}
+
+.picker-key {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ---------- 메모 ---------- */
+
+/* 목록 */
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 메모 한 줄 = 본문 버튼 + 삭제(×) 버튼.
+   버튼 안에 버튼을 넣을 수 없어 바깥을 div 로 감쌉니다. */
+.note-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.note-card {
+  flex: 1 1 auto;
+  min-width: 0;                 /* 긴 제목이 줄을 밀어내지 않게 */
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.note-card:hover { background: var(--surface-hi); }
+
+.note-card:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface-hi);
+}
+
+.note-card-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note-card-line {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.note-card-time { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+
+.note-card-preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 삭제 버튼은 평소엔 흐릿하게 두고, 마우스를 올리거나 포커스가 갈 때만 또렷해집니다 */
+.note-x {
+  flex: 0 0 auto;
+  width: 26px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.note-row:hover .note-x,
+.note-row:focus-within .note-x { opacity: 1; }
+
+.note-x:hover { background: #3A1F22; color: #F0908F; }
+.note-x:focus-visible { outline: none; opacity: 1; border-color: #F0908F; color: #F0908F; }
+
+/* 편집기 */
+.note-body {
+  display: block;
+  width: 100%;
+  min-height: 330px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.6;
+  resize: none;                 /* 팝업 폭이 고정이라 크기 조절 손잡이는 방해만 됩니다 */
+}
+
+.note-body::placeholder { color: var(--muted); }
+.note-body:focus { outline: none; border-color: var(--accent); }
+
+.note-meta {
+  margin: 6px 2px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 토스트 ---------- */
+.toast {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-hi);
+  color: var(--text);
+  font-size: 11.5px;
+}
+
+.toast[hidden] { display: none; }
+
+#toast-text { flex: 1 1 auto; min-width: 0; }
+
+/* 토스트 오른쪽에 붙는 행동 버튼 (삭제 되돌리기) */
+.toast-action {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toast-action:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.toast-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* 모션 최소화 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ============================================================
+   편집 모드 (v1.2.0)
+   평소에는 흔적을 남기지 않고, 연필 버튼을 눌렀을 때만 나타납니다.
+   ============================================================ */
+
+/* 켜져 있는 헤더 토글 */
+.icon-btn.is-on {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.edit-hint {
+  margin: 0 2px 10px;
+  padding: 7px 9px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.edit-hint[hidden] { display: none; }
+
+/* 그룹 제목 줄 — 편집 모드에서는 이름칸 + 삭제 버튼이 됩니다 */
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 6px;
+}
+
+.group-title-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.group-title-input:hover { border-color: var(--line); }
+
+.group-title-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.group-note {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.group-x {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.group-head:hover .group-x { opacity: 1; }
+.group-x:hover { background: #3A1F22; color: #F0908F; }
+.group-x:focus-visible { outline: none; opacity: 1; border-color: #F0908F; color: #F0908F; }
+
+/* 그룹 추가 버튼 */
+.add-group {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.add-group:hover { border-color: var(--accent); color: var(--text); }
+.add-group:focus-visible { outline: none; border-color: var(--accent); color: var(--text); }
+
+/* 편집 모드의 타일 — 끌기가 스크롤로 새지 않게 touch-action 을 끕니다 */
+body.is-editing .tile {
+  touch-action: none;
+  user-select: none;
+}
+
+body.is-editing .tile:not(.tile-add) {
+  border-color: var(--line);
+  background: var(--surface);
+  cursor: grab;
+}
+
+body.is-editing .tile:not(.tile-add):hover {
+  border-color: var(--accent);
+  background: var(--surface-hi);
+}
+
+/* 타일 위의 × 삭제 배지 */
+.tile-x {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--surface-hi);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.tile:hover .tile-x { opacity: 1; }
+.tile-x:hover { background: #3A1F22; color: #F0908F; }
+
+/* "+" 추가 타일 */
+.tile-add {
+  border: 1px dashed var(--line) !important;
+  background: transparent !important;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tile-add .tile-icon { font-size: 18px; opacity: 0.7; }
+.tile-add:hover { border-color: var(--accent) !important; color: var(--text); }
+
+/* 끌고 있는 원본은 자리만 남깁니다 */
+.tile.is-dragging {
+  opacity: 0.25;
+  border-style: dashed !important;
+}
+
+/* 손끝을 따라다니는 사본 */
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  margin: 0;
+  border: 1px solid var(--accent) !important;
+  border-radius: var(--radius);
+  background: var(--surface-hi) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  opacity: 0.92;
+}
+
+.drag-ghost .tile-x,
+.drag-ghost .tile-num { display: none; }
+
+/* 끌기 중에는 커서를 통일하고 글자 선택을 막습니다 */
+body.is-dragging-any { cursor: grabbing; user-select: none; }
+body.is-dragging-any * { cursor: grabbing !important; }
+
+/* ---------- 항목 편집 화면 (폼) ---------- */
+
+.form { padding-top: 2px; }
+
+.field {
+  display: block;
+  margin-bottom: 9px;
+}
+
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field-narrow { flex: 0 0 70px; }
+.field-wide { flex: 1 1 auto; min-width: 0; }
+
+.field-label {
+  display: block;
+  margin: 0 0 4px 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12.5px;
+  transition: border-color 120ms ease;
+}
+
+.input::placeholder { color: var(--muted); }
+.input:focus { outline: none; border-color: var(--accent); }
+
+.input-icon {
+  text-align: center;
+  font-size: 18px;
+  padding: 5px 4px;
+}
+
+select.input {
+  appearance: none;
+  cursor: pointer;
+}
+
+/* 아이콘 빠른 선택 줄 */
+.emoji-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  margin: -4px 0 10px;
+}
+
+.emoji-btn {
+  padding: 4px 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.emoji-btn:hover { background: var(--surface-hi); border-color: var(--line); }
+.emoji-btn:focus-visible { outline: none; border-color: var(--accent); }
+
+.form-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.primary-btn {
+  flex: 1 1 auto;
+  padding: 9px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #10121a;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.primary-btn:hover { filter: brightness(1.08); }
+.primary-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.ghost-btn {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.ghost-btn:hover { border-color: var(--accent); color: var(--text); }
+.ghost-btn:focus-visible { outline: none; border-color: var(--accent); color: var(--text); }
+
+.ghost-btn-wide {
+  display: block;
+  width: 100%;
+  margin: -4px 0 10px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+}
+
+.form-note {
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+}

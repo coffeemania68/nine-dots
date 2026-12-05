@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Nine Dots</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- 상단 accent 띠: 지금 어느 프로필인지 색으로 즉시 구분하기 위한 장치 -->
+  <div id="accent-bar" class="accent-bar" hidden></div>
+
+  <!-- (1) 프로젝트 선택 화면 : projectKey 가 아직 없을 때만 보임 -->
+  <section id="picker" class="screen" hidden>
+    <!-- 저장돼 있던 projectKey 를 찾을 수 없을 때만 보임 -->
+    <p id="lost-banner" class="lost-banner" role="status" hidden>이전에 선택한 프로젝트를 찾을 수 없습니다. 다시 선택해주세요.</p>
+    <h1 class="picker-title">이 크롬 프로필의 프로젝트를 고르세요</h1>
+    <div class="picker-tools">
+      <p class="picker-note">선택은 지금 이 프로필에만 저장됩니다.</p>
+      <button id="picker-options" class="picker-edit" type="button">프로젝트 수정</button>
+    </div>
+    <div id="picker-list" class="picker-list"></div>
+  </section>
+
+  <!-- (2) 런처 화면 -->
+  <section id="launcher" class="screen" hidden>
+    <header class="head">
+      <span class="head-dot" aria-hidden="true"></span>
+      <h1 id="project-name" class="head-name"></h1>
+      <button id="toggle-edit" class="icon-btn" type="button" title="편집 (Ctrl+E)" aria-label="편집 모드" aria-pressed="false">
+        <!-- 연필 아이콘 (인라인 SVG — 외부 자산 없음) -->
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M4 17.2 14.9 6.3l2.8 2.8L6.8 20H4v-2.8Zm12.2-12.2 1.4-1.4a1.2 1.2 0 0 1 1.7 0l1.1 1.1a1.2 1.2 0 0 1 0 1.7l-1.4 1.4-2.8-2.8Z"/>
+        </svg>
+      </button>
+      <button id="open-notes" class="icon-btn" type="button" title="메모 (Ctrl+M)" aria-label="메모 열기">
+        <!-- 메모지 아이콘 -->
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M6 2h8.2L20 7.8V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7.5 1.9V8h4.1l-4.1-4.1ZM7.5 12h9v1.6h-9V12Zm0 3.6h6.4v1.6H7.5v-1.6Z"/>
+        </svg>
+        <span id="notes-badge" class="badge" hidden></span>
+      </button>
+      <button id="open-options" class="icon-btn" type="button" title="설정" aria-label="설정">
+        <!-- 톱니 아이콘 -->
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Zm7.4-2.6.1-.9-.1-.9 1.9-1.5-1.9-3.2-2.3.9a7 7 0 0 0-1.6-.9l-.3-2.4H11l-.3 2.4a7 7 0 0 0-1.6.9l-2.3-.9-1.9 3.2L6.8 11l-.1.9.1.9-1.9 1.5 1.9 3.2 2.3-.9c.5.4 1 .7 1.6.9l.3 2.4h4.2l.3-2.4c.6-.2 1.1-.5 1.6-.9l2.3.9 1.9-3.2-1.9-1.5Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <div id="search-wrap" class="search-wrap" hidden>
+      <input id="search" class="search" type="text" placeholder="이름으로 걸러내기" autocomplete="off" spellcheck="false" aria-label="메뉴 검색">
+    </div>
+
+    <!-- 편집 모드일 때만 뜨는 안내 줄 -->
+    <p id="edit-hint" class="edit-hint" hidden>타일을 끌어 옮기고, 눌러서 고치고, × 로 지웁니다.</p>
+
+    <div id="content" class="content"></div>
+  </section>
+
+  <!-- (3) 항목 편집 화면 (사이트 추가 · 수정) -->
+  <section id="editor" class="screen" hidden>
+    <header class="head">
+      <button id="editor-back" class="icon-btn" type="button" title="뒤로 (Esc)" aria-label="뒤로">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M14.7 5.3 8 12l6.7 6.7 1.4-1.4-5.3-5.3 5.3-5.3-1.4-1.4Z"/>
+        </svg>
+      </button>
+      <h1 id="editor-title" class="head-name">사이트 추가</h1>
+      <button id="editor-delete" class="icon-btn is-danger" type="button" title="이 사이트 삭제" aria-label="이 사이트 삭제" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M9 3h6l1 1.5h4V6H4V4.5h4L9 3Zm-3.5 5h13l-.9 12.1A2 2 0 0 1 15.6 22H8.4a2 2 0 0 1-2-1.9L5.5 8Zm4 2.5v8H11v-8H9.5Zm3.5 0v8h1.5v-8H13Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="form">
+      <div class="field-row">
+        <label class="field field-narrow">
+          <span class="field-label">아이콘</span>
+          <input id="f-icon" class="input input-icon" type="text" maxlength="4" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field field-wide">
+          <span class="field-label">이름</span>
+          <input id="f-label" class="input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="격자에 보일 짧은 이름">
+        </label>
+      </div>
+
+      <!-- 이모지를 직접 못 넣는 상황을 위한 빠른 선택 (Win + . 도 그대로 씁니다) -->
+      <div id="emoji-row" class="emoji-row" aria-label="아이콘 빠른 선택"></div>
+
+      <label class="field">
+        <span class="field-label">주소</span>
+        <input id="f-url" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="https://…  (비워두면 '주소 미정')">
+      </label>
+      <button id="f-from-tab" class="ghost-btn ghost-btn-wide" type="button">현재 탭 주소 가져오기</button>
+
+      <label class="field">
+        <span class="field-label">그룹</span>
+        <select id="f-group" class="input"></select>
+      </label>
+
+      <div class="form-actions">
+        <button id="f-save" class="primary-btn" type="button">저장</button>
+        <button id="f-cancel" class="ghost-btn" type="button">취소</button>
+      </div>
+      <p class="form-note">주소를 비워두면 자리만 잡아 두고 흐리게 표시됩니다.</p>
+    </div>
+  </section>
+
+  <!-- (4) 메모 화면 — 목록과 편집기를 한 화면 안에서 갈아 끼웁니다 -->
+  <section id="notes" class="screen" hidden>
+    <header class="head">
+      <button id="notes-back" class="icon-btn" type="button" title="뒤로 (Esc)" aria-label="뒤로">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M14.7 5.3 8 12l6.7 6.7 1.4-1.4-5.3-5.3 5.3-5.3-1.4-1.4Z"/>
+        </svg>
+      </button>
+      <h1 id="notes-title" class="head-name">메모</h1>
+      <button id="note-delete" class="icon-btn is-danger" type="button" title="이 메모 삭제" aria-label="이 메모 삭제" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M9 3h6l1 1.5h4V6H4V4.5h4L9 3Zm-3.5 5h13l-.9 12.1A2 2 0 0 1 15.6 22H8.4a2 2 0 0 1-2-1.9L5.5 8Zm4 2.5v8H11v-8H9.5Zm3.5 0v8h1.5v-8H13Z"/>
+        </svg>
+      </button>
+      <button id="note-new" class="icon-btn" type="button" title="새 메모 (N)" aria-label="새 메모">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path fill="currentColor" d="M11.1 5h1.8v6.1H19v1.8h-6.1V19h-1.8v-6.1H5v-1.8h6.1V5Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 목록 -->
+    <div id="notes-pane" class="notes-pane">
+      <div id="notes-filter-wrap" class="search-wrap" hidden>
+        <input id="notes-filter" class="search" type="text" placeholder="메모 내용으로 걸러내기" autocomplete="off" spellcheck="false" aria-label="메모 검색">
+      </div>
+      <div id="notes-list" class="notes-list"></div>
+    </div>
+
+    <!-- 편집기 -->
+    <div id="note-pane" class="note-pane" hidden>
+      <textarea id="note-body" class="note-body" spellcheck="false"
+                placeholder="여기에 적으세요.&#10;첫 줄이 목록에서 제목으로 보입니다."
+                aria-label="메모 내용"></textarea>
+      <p id="note-meta" class="note-meta"></p>
+    </div>
+  </section>
+
+  <!-- 안내 메시지 (삭제 되돌리기 등) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-action" class="toast-action" type="button" hidden></button>
+  </div>
+
+  <!-- 로드 순서: config.js(씨앗) → store.js(저장소) → popup.js -->
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
